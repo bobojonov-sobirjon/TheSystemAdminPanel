@@ -1,0 +1,188 @@
+@source "../../../TheSystemSite/src";
+
+@import "../../../TheSystemSite/src/index.css";
+@import "../../../TheSystemSite/src/styles/professionals.css";
+@import "../../../TheSystemSite/src/styles/academy.css";
+@import "../../../TheSystemSite/src/styles/about.css";
+@import "../../../TheSystemSite/src/styles/success-stories.css";
+@import "../../../TheSystemSite/src/styles/resources.css";
+@import "../../../TheSystemSite/src/styles/responsive.css";
+
+html,
+body,
+#root {
+  height: auto !important;
+  min-height: 100%;
+  overflow: visible !important;
+}
+
+body {
+  background: #ffffff;
+}
+
+/*
+  Preview iframe height is set from content height. Desktop rules like
+  min-height: 100svh then grow with the iframe → feedback loop (800kpx+ white hero).
+  Mobile already sets min-height: 0 under max-width: 1100px — that's why phone preview works.
+*/
+.cms-preview .kb-hero,
+.cms-preview .client-page .kb-hero,
+.cms-preview .kb-hero-stage,
+.cms-preview .client-page .kb-hero-stage,
+.cms-preview .min-h-screen,
+.cms-preview .min-h-svh,
+.cms-preview .min-h-dvh,
+.cms-preview .min-h-\[100svh\],
+.cms-preview .min-h-\[100dvh\],
+.cms-preview .min-h-\[100vh\] {
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+.cms-preview .kb-hero,
+.cms-preview .client-page .kb-hero,
+.cms-preview .kb-hero-stage,
+.cms-preview .client-page .kb-hero-stage {
+  overflow: visible !important;
+}
+
+.cms-preview .quality-hero,
+.cms-preview .hiring-process-hero,
+.cms-preview .hiring-process-hero-inner {
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Beat AOS attribute specificity: [data-aos^=fade][data-aos^=fade] { opacity: 0 } */
+.cms-preview [data-aos],
+.cms-preview [data-aos][data-aos],
+.cms-preview [data-aos^=fade][data-aos^=fade],
+.cms-preview [data-aos^=zoom][data-aos^=zoom],
+.cms-preview [data-aos^=slide][data-aos^=slide],
+.cms-preview [data-aos^=flip][data-aos^=flip] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  pointer-events: auto !important;
+}
+
+.cms-preview .kb-stat,
+.cms-preview .kb-hero-card,
+.cms-preview .client-why-item,
+.cms-preview .client-faq-item,
+.cms-preview .client-cta-banner,
+.cms-preview .client-industry-card {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+.cms-preview [aria-hidden="true"],
+.cms-preview [class*="atmosphere"],
+.cms-preview [class*="__blob"],
+.cms-preview [class*="__orbit"],
+.cms-preview [class*="__deco"],
+.cms-preview svg {
+  pointer-events: none !important;
+}
+
+.cms-preview {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cms-preview h1,
+.cms-preview h2,
+.cms-preview h3,
+.cms-preview h4,
+.cms-preview p,
+.cms-preview strong,
+.cms-preview .kb-title,
+.cms-preview .kb-sub,
+.cms-preview .kb-pill,
+.cms-preview article,
+.cms-preview .popular-role-card,
+.cms-preview .industry-coverage-card {
+  position: relative;
+  z-index: 3;
+  cursor: pointer;
+}
+
+.cms-editable {
+  cursor: pointer;
+  border-radius: 8px;
+  outline: 1.5px dashed transparent;
+  outline-offset: 4px;
+  position: relative;
+  z-index: 6;
+  display: inline;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+  text-transform: inherit !important;
+  white-space: inherit !important;
+  place-items: unset !important;
+  grid-template-columns: unset !important;
+  pointer-events: auto !important;
+  transition: outline-color 0.15s ease, background 0.15s ease;
+}
+
+.cms-editable:hover {
+  outline-color: rgba(0, 82, 255, 0.55);
+  background: rgba(0, 82, 255, 0.04) !important;
+}
+
+.cms-editable.is-selected {
+  outline: 2px solid #0052ff;
+  outline-offset: 4px;
+  background: rgba(0, 82, 255, 0.07) !important;
+}
+
+/* Headings/paragraphs stay block-level when the whole node is marked editable */
+h1.cms-editable,
+h2.cms-editable,
+h3.cms-editable,
+h4.cms-editable,
+p.cms-editable,
+li.cms-editable,
+article.cms-editable {
+  display: block;
+}
+
+.cms-editable.is-fallback::after {
+  content: "EN";
+  margin-left: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #0052ff;
+  background: #e8f0ff;
+  border-radius: 999px;
+  padding: 2px 6px;
+  vertical-align: middle;
+}
+
+/* Show full draft copy in the editor — site cards clamp text and hide live edits */
+.cms-preview p,
+.cms-preview .paths-glass-card p,
+.cms-preview .paths-card p,
+.cms-preview .paths-fit__item p,
+.cms-preview article p {
+  -webkit-line-clamp: unset !important;
+  line-clamp: unset !important;
+  overflow: visible !important;
+  display: block !important;
+  max-height: none !important;
+}
