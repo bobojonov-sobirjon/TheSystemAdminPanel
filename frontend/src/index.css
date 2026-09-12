@@ -2218,3 +2218,308 @@ table.records input[type="checkbox"] {
   }
 }
 
+/* Shared CMS list pages (Jobs, Success Stories) */
+.cms-list-page {
+  max-width: none;
+  width: 100%;
+}
+
+.cms-list-toolbar {
+  margin-bottom: 0.9rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #e4ebf4;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 31, 63, 0.04);
+}
+
+.cms-list-search {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0.3rem 0.35rem 0.3rem 0.9rem;
+  border: 1px solid #e2eaf6;
+  border-radius: 12px;
+  background: #fbfcff;
+}
+
+.cms-list-search__icon {
+  width: 1rem;
+  height: 1rem;
+  color: #94a3b8;
+}
+
+.cms-list-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #0f1f3f;
+  font-size: 0.92rem;
+}
+
+.cms-list-search button {
+  min-height: 38px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: #0052ff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cms-list-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.cms-list-chips button {
+  min-height: 34px;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #dbe4f2;
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.cms-list-chips button:hover {
+  border-color: #b7c9ea;
+  background: #f8fbff;
+}
+
+.cms-list-chips button.is-on {
+  border-color: #0052ff;
+  background: #0052ff;
+  color: #fff;
+}
+
+.cms-list-error {
+  margin: 0 0 0.75rem;
+  color: #dc2626;
+  font-size: 0.88rem;
+}
+
+.cms-list-card {
+  overflow: hidden;
+}
+
+.cms-list-table {
+  min-width: 920px !important;
+}
+
+.cms-list-table th,
+.cms-list-table td {
+  white-space: normal !important;
+}
+
+.cms-list-table th:last-child,
+.cms-list-table td:last-child {
+  width: 280px;
+}
+
+.cms-list-table tbody tr {
+  cursor: default;
+}
+
+.cms-list-entity {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.cms-list-thumb {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #eef3fb;
+  border: 1px solid #e4ebf4;
+}
+
+.cms-list-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #0052ff;
+}
+
+.cms-list-avatar.is-teal {
+  background: #e8f7f4;
+  color: #0f766e;
+}
+
+.cms-list-avatar svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.cms-list-sub {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.cms-list-sub svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: #94a3b8;
+}
+
+.cms-list-star {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-right: 0.28rem;
+  color: #0052ff;
+  vertical-align: -1px;
+}
+
+.cms-list-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 28px;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #0d4fd6;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cms-list-badge.is-teal {
+  background: #e8f7f4;
+  color: #0f766e;
+}
+
+.cms-list-badge svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.cms-list-muted {
+  color: #64748b;
+  font-size: 0.86rem;
+  font-weight: 550;
+}
+
+.cms-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cms-list-toggle,
+.cms-list-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #dbe4f2;
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.cms-list-toggle svg,
+.cms-list-action svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.cms-list-toggle:hover,
+.cms-list-action:hover {
+  border-color: #b7c9ea;
+  background: #f8fbff;
+}
+
+.cms-list-toggle.is-on {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.cms-list-action.is-danger {
+  color: #b91c1c;
+}
+
+.cms-list-action.is-danger:hover {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.cms-list-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 3rem 1.25rem;
+  text-align: center;
+  color: #64748b;
+}
+
+.cms-list-empty svg {
+  width: 1.8rem;
+  height: 1.8rem;
+  color: #0052ff;
+}
+
+.cms-list-empty strong {
+  color: #0f1f3f;
+  font-size: 1rem;
+}
+
+.cms-list-empty p {
+  margin: 0 0 0.55rem;
+  max-width: 28rem;
+  font-size: 0.9rem;
+}
+
+.cms-list-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.cms-list-hint svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .cms-list-search {
+    grid-template-columns: auto 1fr;
+  }
+
+  .cms-list-search button {
+    grid-column: 1 / -1;
+  }
+}
+

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import {
   BarChart3,
+  Briefcase,
   CalendarDays,
   ChevronRight,
   FileText,
@@ -11,6 +12,7 @@ import {
   Menu,
   MessageCircle,
   Settings,
+  Sparkles,
   X,
 } from 'lucide-react'
 import Logo from '../Logo.jsx'
@@ -28,6 +30,8 @@ const NAV_GROUPS = [
     label: 'CMS',
     items: [
       { to: '/pages', label: 'Pages', icon: FileText },
+      { to: '/jobs', label: 'Jobs', icon: Briefcase },
+      { to: '/success-stories', label: 'Success Stories', icon: Sparkles },
     ],
   },
   {
@@ -55,6 +59,8 @@ const NAV_GROUPS = [
 function pageTitle(pathname) {
   if (pathname === '/') return 'Dashboard'
   if (pathname.startsWith('/pages')) return 'Pages'
+  if (pathname.startsWith('/jobs')) return 'Jobs'
+  if (pathname.startsWith('/success-stories')) return 'Success Stories'
   if (pathname.startsWith('/forms')) return 'Submissions'
   if (pathname.startsWith('/chat')) return 'Live chat'
   if (pathname.startsWith('/calendar')) return 'Calendar'

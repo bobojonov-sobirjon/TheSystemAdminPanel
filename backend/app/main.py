@@ -6,8 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .chat_hub import hub
 from .config import CORS_ORIGINS
 from .database import init_db
-from .routers import auth, calendar, chat, content, dashboard, forms, locales, pages, public_chat, public_content, public_forms, reports, settings
-from .seed import migrate_chat, migrate_content_seed, migrate_forms, migrate_locales, seed_if_empty
+from .routers import auth, calendar, chat, content, dashboard, forms, jobs, locales, pages, public_chat, public_content, public_forms, reports, settings, success_stories
+from .seed import migrate_chat, migrate_content_seed, migrate_forms, migrate_jobs, migrate_locales, migrate_success_stories, seed_if_empty
 
 app = FastAPI(title="THE SYSTEM Admin API", version="1.0.0")
 
@@ -31,6 +31,8 @@ app.include_router(chat.router, prefix="/api")
 app.include_router(public_chat.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")
 app.include_router(calendar.router, prefix="/api")
+app.include_router(jobs.router, prefix="/api")
+app.include_router(success_stories.router, prefix="/api")
 app.include_router(settings.router, prefix="/api")
 
 
@@ -42,6 +44,8 @@ async def startup() -> None:
     migrate_content_seed()
     migrate_chat()
     migrate_forms()
+    migrate_jobs()
+    migrate_success_stories()
     hub.bind_loop(asyncio.get_running_loop())
     asyncio.create_task(_stale_chat_loop())
 

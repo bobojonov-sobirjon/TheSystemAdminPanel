@@ -77,6 +77,10 @@ const FIELD_LABELS = {
   companyName: 'Company',
   organization: 'Organization',
   jobTitle: 'Job title',
+  jobId: 'Job ID',
+  jobType: 'Job type',
+  location: 'Location',
+  employmentType: 'Employment type',
   website: 'Website',
   industry: 'Industry',
   companySize: 'Company size',
@@ -87,7 +91,6 @@ const FIELD_LABELS = {
   roles: 'Roles',
   headcount: 'Headcount',
   seniority: 'Seniority',
-  employmentType: 'Employment type',
   startDate: 'Start date',
   workingSchedule: 'Working schedule',
   tzOverlap: 'Time zone overlap',
@@ -285,6 +288,16 @@ export const FORM_SCHEMAS = {
     ],
     sections: [
       {
+        title: 'Selected opening',
+        fields: [
+          field('jobTitle', 'Job listing', { keys: ['jobTitle'] }),
+          field('jobId', 'Job ID'),
+          field('jobType', 'Job type'),
+          field('location', 'Listing location'),
+          field('employmentType', 'Listing employment'),
+        ],
+      },
+      {
         title: 'Role requirements',
         fields: [
           field('role', 'Role needed', { keys: ['role', 'roles'] }),
@@ -321,6 +334,7 @@ export const FORM_SCHEMAS = {
     table: [
       { type: 'person', label: 'Contact person', nameKey: 'contactPerson', emailKey: 'email' },
       { type: 'text', label: 'Company', keys: ['company'] },
+      { type: 'text', label: 'Opening', keys: ['jobTitle'] },
       { type: 'text', label: 'Role needed', keys: ['role', 'roles'] },
       { type: 'text', label: 'Headcount', keys: ['headcount'] },
       { type: 'text', label: 'Seniority', keys: ['seniority'] },
@@ -345,6 +359,16 @@ export const FORM_SCHEMAS = {
       field('linkedin', 'LinkedIn'),
     ],
     sections: [
+      {
+        title: 'Selected opening',
+        fields: [
+          field('jobTitle', 'Job listing', { keys: ['jobTitle'] }),
+          field('jobId', 'Job ID'),
+          field('jobType', 'Job type'),
+          field('location', 'Listing location'),
+          field('employmentType', 'Listing employment'),
+        ],
+      },
       {
         title: 'Role & skills',
         fields: [
@@ -388,6 +412,7 @@ export const FORM_SCHEMAS = {
     ],
     table: [
       { type: 'person', label: 'Candidate', nameKey: 'fullName', emailKey: 'email' },
+      { type: 'text', label: 'Opening', keys: ['jobTitle'] },
       { type: 'text', label: 'Country', keys: ['country'] },
       { type: 'text', label: 'City', keys: ['city'] },
       { type: 'text', label: 'Desired role', keys: ['role'] },

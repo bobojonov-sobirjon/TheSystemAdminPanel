@@ -17,6 +17,8 @@ export default defineConfig({
       'react-dom': path.resolve(dir, 'node_modules/react-dom'),
       'react-router-dom': path.resolve(dir, 'node_modules/react-router-dom'),
       'lucide-react': path.resolve(dir, 'node_modules/lucide-react'),
+      aos: path.resolve(dir, 'node_modules/aos'),
+      recharts: path.resolve(dir, 'node_modules/recharts'),
     },
     dedupe: ['react', 'react-dom', 'react-router-dom'],
   },
@@ -27,7 +29,7 @@ export default defineConfig({
     },
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8001',
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true,
         ws: true,
       },

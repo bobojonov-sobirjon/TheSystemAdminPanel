@@ -9,21 +9,26 @@ export function setToken(token) {
   else localStorage.removeItem(TOKEN_KEY)
 }
 
-export async function api(path, { method = 'GET', body, headers } = {}) {
+export async function api(path, { method = 'GET', body, headers, formData = false } = {}) {
   const token = getToken()
+  const isForm = formData || (typeof FormData !== 'undefined' && body instanceof FormData)
   const res = await fetch(path, {
     method,
     headers: {
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
   })
 
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    const error = new Error(data.detail || 'Request failed')
+    const detail = data.detail
+    const message = Array.isArray(detail)
+      ? detail.map((item) => item.msg || JSON.stringify(item)).join(', ')
+      : detail || 'Request failed'
+    const error = new Error(message)
     error.status = res.status
     error.data = data
     throw error

@@ -945,13 +945,22 @@ PAGES = [
         "sort": 101,
         "sections": [
             S("groups", "Menu groups", "nav", [
-                F("item_0_label", "Group 1", "For Businesses"),
-                F("item_1_label", "Group 2", "For Professionals"),
-                F("item_2_label", "Group 3", "Academy"),
-                F("item_3_label", "Group 4", "Resources"),
-                F("item_4_label", "Group 5", "Success Stories"),
-                F("item_5_label", "Group 6", "About"),
+                F("businesses_label", "For Businesses", "For Businesses"),
+                F("professionals_label", "For Professionals", "For Professionals"),
+                F("academy_label", "Academy", "Academy"),
+                F("resources_label", "Resources", "Resources"),
+                F("success-stories_label", "Success Stories", "Success Stories"),
+                F("jobs_label", "Jobs", "Jobs"),
+                F("about_label", "About", "About"),
                 F("home_label", "Home breadcrumb", "Home"),
+                # Legacy index keys (kept for older admin drafts)
+                F("item_0_label", "Group 1 (legacy)", "For Businesses"),
+                F("item_1_label", "Group 2 (legacy)", "For Professionals"),
+                F("item_2_label", "Group 3 (legacy)", "Academy"),
+                F("item_3_label", "Group 4 (legacy)", "Resources"),
+                F("item_4_label", "Group 5 (legacy)", "Success Stories"),
+                F("item_5_label", "Group 6 (legacy)", "Jobs"),
+                F("item_6_label", "Group 7 (legacy)", "About"),
             ]),
             S("businesses", "For Businesses items", "nav", [
                 F("item_0_label", "Item 1 label", "Hire Remote Talent"),

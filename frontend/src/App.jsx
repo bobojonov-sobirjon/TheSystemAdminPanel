@@ -14,6 +14,10 @@ import ChatPage from './pages/ChatPage.jsx'
 import CalendarPage from './pages/CalendarPage.jsx'
 import ReportsPage from './pages/ReportsPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
+import JobsPage from './pages/JobsPage.jsx'
+import JobEditPage from './pages/JobEditPage.jsx'
+import SuccessStoriesAdminPage from './pages/SuccessStoriesAdminPage.jsx'
+import SuccessStoryEditPage from './pages/SuccessStoryEditPage.jsx'
 
 function Guard({ children }) {
   const { user, loading } = useAuth()
@@ -67,6 +71,10 @@ export default function App() {
                 <Route path="/forms" element={<Navigate to="/forms/hire" replace />} />
                 <Route path="/forms/:type" element={<FormsPage />} />
                 <Route path="/forms/:type/:id" element={<FormDetailPage />} />
+                <Route path="/jobs" element={<JobsPage />} />
+                <Route path="/jobs/:id" element={<JobEditPage />} />
+                <Route path="/success-stories" element={<SuccessStoriesAdminPage />} />
+                <Route path="/success-stories/:id" element={<SuccessStoryEditPage />} />
                 <Route path="/calendar" element={<CalendarPage />} />
                 <Route path="/chat" element={<ChatPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
