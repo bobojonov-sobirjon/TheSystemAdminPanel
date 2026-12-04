@@ -5,12 +5,14 @@ import { api, getToken } from '../api/client'
 import {
   extraFields,
   fileMeta,
+  formPipeline,
   formSchema,
   formTypeById,
   formatRecordId,
   resolveField,
   schemaUsedKeys,
   splitDateTime,
+  statusLabel,
 } from '../constants/forms'
 import { notifyFormsChanged } from '../lib/formsNotify'
 
@@ -188,7 +190,8 @@ export default function FormDetailPage() {
     api(`/api/forms/${id}`)
       .then(async (row) => {
         if (cancelled) return
-        if (row.status === 'new') {
+        const isPipeline = row.form_type === 'apply' || row.form_type === 'hire'
+        if (row.status === 'new' && !isPipeline) {
           await api(`/api/forms/${id}`, { method: 'PATCH', body: { status: 'read' } }).catch(() => {})
           row = { ...row, status: 'read' }
           notifyFormsChanged()
@@ -221,16 +224,23 @@ export default function FormDetailPage() {
   const recordId = formatRecordId(item)
   const email = resolveField(item, { key: 'email', row: 'email' })
   const extras = extraFields(item.payload || {}, schemaUsedKeys(schema))
+  const pipeline = formPipeline(item.form_type || meta.id)
+  const linkedJob = item.payload?.jobTitle || item.payload?.job_title || ''
+  const linkedJobId = item.payload?.jobId || item.payload?.job_id || ''
 
-  const markUnread = async () => {
+  const setStatus = async (next) => {
     setBusy(true)
     try {
-      await api(`/api/forms/${item.id}`, { method: 'PATCH', body: { status: 'new' } })
-      setItem({ ...item, status: 'new' })
+      await api(`/api/forms/${item.id}`, { method: 'PATCH', body: { status: next } })
+      setItem({ ...item, status: next })
       notifyFormsChanged()
     } finally {
       setBusy(false)
     }
+  }
+
+  const markUnread = async () => {
+    await setStatus('new')
   }
 
   const copyEmail = async () => {
@@ -259,8 +269,31 @@ export default function FormDetailPage() {
             </div>
             <FieldsGrid fields={schema.profile} row={item} />
             <div className="detail-fields" style={{ marginTop: 22 }}>
-              <Field label="Status" value={item.status === 'new' ? 'Pending' : 'Read'} row={item} />
+              <div className="detail-field is-wide">
+                <p className="detail-label">Pipeline status</p>
+                <div className="pipeline-chips">
+                  {pipeline.map((step) => (
+                    <button
+                      key={step.id}
+                      type="button"
+                      className={item.status === step.id ? 'is-on' : ''}
+                      disabled={busy}
+                      onClick={() => setStatus(step.id)}
+                    >
+                      {step.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <Field label="Current" value={statusLabel(item.form_type || meta.id, item.status)} row={item} />
               <Field label="Submitted" value={when.stamp} row={item} />
+              {linkedJob ? (
+                <Field
+                  label="Linked opening"
+                  value={linkedJobId ? `${linkedJob} (#${linkedJobId})` : linkedJob}
+                  row={item}
+                />
+              ) : null}
             </div>
           </section>
 

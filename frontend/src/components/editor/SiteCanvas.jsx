@@ -7,10 +7,13 @@ const FALLBACK_SLUGS = new Set(['forms-ui', 'chat-widget'])
 
 function findCanvasField(fields, key) {
   if (!key) return null
+  const needle = String(key).trim()
   return (
-    fields.find((item) => item.key === key)
-    || fields.find((item) => item.field_key === key)
-    || fields.find((item) => item.key?.endsWith(`.${key}`))
+    fields.find((item) => item.key === needle)
+    || fields.find((item) => item.field_key === needle)
+    || fields.find((item) => item.key?.endsWith(`.${needle}`))
+    || fields.find((item) => `${item.section_key || ''}.${item.field_key}` === needle)
+    || fields.find((item) => needle.endsWith(`.${item.field_key}`) && item.field_key)
     || null
   )
 }
@@ -84,7 +87,14 @@ export default function SiteCanvas({ page, selectedId, onSelect, locale = 'en', 
       if (data.type === 'CMS_READY') send()
       if (data.type === 'CMS_SELECT' && data.key) {
         const field = findCanvasField(fieldsRef.current, data.key)
-        if (field) onSelectRef.current(field)
+        if (field) {
+          console.info('[CMS] selected from preview:', data.key, field.label)
+          onSelectRef.current(field)
+        } else {
+          console.error('[CMS] preview click field NOT FOUND:', data.key, {
+            available: fieldsRef.current.map((f) => f.key),
+          })
+        }
       }
       if (data.type === 'CMS_HEIGHT' && data.height) {
         // Cap runaway heights from 100svh ↔ iframe feedback loops

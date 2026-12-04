@@ -18,7 +18,11 @@ function PreviewApp() {
   const gotState = useRef(false)
 
   const selectKey = (key) => {
-    if (!key) return
+    if (!key) {
+      console.error('[CMS preview] selectKey called with empty key')
+      return
+    }
+    console.info('[CMS preview] selectKey:', key)
     setSelectedKey(key)
     window.parent.postMessage({ type: 'CMS_SELECT', key }, '*')
   }
@@ -31,10 +35,22 @@ function PreviewApp() {
     const onMessage = (event) => {
       if (event.data?.type !== 'CMS_STATE') return
       gotState.current = true
-      setContent(event.data.content || {})
-      setFields(event.data.fields || [])
+      const nextFields = event.data.fields || []
+      const nextContent = event.data.content || {}
+      setContent(nextContent)
+      setFields(nextFields)
       setSelectedKey(event.data.selectedKey || null)
       if (event.data.locale) setLocale(event.data.locale)
+      const home = nextContent.home || {}
+      const statKeys = Object.keys(home).filter((k) => k.startsWith('stats.'))
+      console.info('[CMS preview] CMS_STATE received', {
+        slug,
+        selectedKey: event.data.selectedKey || null,
+        fieldCount: nextFields.length,
+        statFieldKeys: nextFields.filter((f) => String(f.key || '').includes('stat_')).map((f) => f.key),
+        contentStatKeys: statKeys,
+        stat0: home['stats.stat_0_value'],
+      })
     }
     window.addEventListener('message', onMessage)
     window.parent.postMessage({ type: 'CMS_READY' }, '*')
@@ -80,13 +96,36 @@ function PreviewApp() {
       if (!(target instanceof Element)) return
       if (target.closest('input, textarea, select')) return
 
-      const key = matchFieldKey(target, fieldsRef.current)
-      if (key) {
+      const marked = target.closest('[data-cms-key]')
+      if (marked?.getAttribute('data-cms-key')) {
+        const key = marked.getAttribute('data-cms-key')
+        console.info('[CMS preview] click data-cms-key:', key)
         event.preventDefault()
         event.stopPropagation()
         window.getSelection?.()?.removeAllRanges()
         selectKey(key)
         return
+      }
+
+      const key = matchFieldKey(target, fieldsRef.current)
+      if (key) {
+        console.info('[CMS preview] click matched text:', key, 'from', (target.textContent || '').slice(0, 40))
+        event.preventDefault()
+        event.stopPropagation()
+        window.getSelection?.()?.removeAllRanges()
+        selectKey(key)
+        return
+      }
+
+      if (target.closest('.kb-stat, .kb-stat-value, .kb-stats')) {
+        console.error('[CMS preview] clicked stats but NO field matched', {
+          text: (target.textContent || '').slice(0, 80),
+          className: target.className,
+          fields: fieldsRef.current.filter((f) => String(f.key || '').includes('stat_')).map((f) => ({
+            key: f.key,
+            value: f.value,
+          })),
+        })
       }
 
       if (target.closest('a, button')) {

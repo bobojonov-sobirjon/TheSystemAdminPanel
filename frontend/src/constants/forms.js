@@ -9,6 +9,38 @@ export const FORM_TYPES = [
   { id: 'newsletter', label: 'Newsletter', short: 'Newsletter' },
 ]
 
+export const FORM_PIPELINES = {
+  apply: [
+    { id: 'new', label: 'New' },
+    { id: 'screening', label: 'Screening' },
+    { id: 'interview', label: 'Interview' },
+    { id: 'hired', label: 'Hired' },
+    { id: 'rejected', label: 'Rejected' },
+    { id: 'read', label: 'Archived' },
+  ],
+  hire: [
+    { id: 'new', label: 'New' },
+    { id: 'shortlist', label: 'Shortlist' },
+    { id: 'interview', label: 'Interview' },
+    { id: 'placed', label: 'Placed' },
+    { id: 'declined', label: 'Declined' },
+    { id: 'read', label: 'Archived' },
+  ],
+  default: [
+    { id: 'new', label: 'New' },
+    { id: 'read', label: 'Read' },
+  ],
+}
+
+export function formPipeline(type) {
+  return FORM_PIPELINES[type] || FORM_PIPELINES.default
+}
+
+export function statusLabel(type, status) {
+  const item = formPipeline(type).find((entry) => entry.id === status)
+  return item?.label || status || '—'
+}
+
 export function formTypeById(id) {
   return FORM_TYPES.find((item) => item.id === id) || null
 }

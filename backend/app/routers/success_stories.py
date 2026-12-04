@@ -404,10 +404,22 @@ def public_list(
     }
 
 
-@router.get("/public/success-stories/{story_id}")
-def public_get(story_id: int):
+@router.get("/public/success-stories/{story_ref}")
+def public_get(story_ref: str):
     with get_db() as conn:
-        item = one(conn, "SELECT * FROM success_stories WHERE id = ? AND is_active = 1", (story_id,))
+        item = None
+        if str(story_ref).isdigit():
+            item = one(
+                conn,
+                "SELECT * FROM success_stories WHERE id = ? AND is_active = 1",
+                (int(story_ref),),
+            )
+        if not item:
+            item = one(
+                conn,
+                "SELECT * FROM success_stories WHERE slug = ? AND is_active = 1",
+                (story_ref,),
+            )
     if not item:
         raise HTTPException(404, "Story not found")
     return _normalize(item)

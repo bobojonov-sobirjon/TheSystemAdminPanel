@@ -1434,6 +1434,14 @@ table.records input[type="checkbox"] {
 
 .records-status--pending { background: #e8f1ff; color: #1d4ed8; }
 .records-status--done { background: #e7f8ef; color: #15803d; }
+.records-status--screening,
+.records-status--shortlist,
+.records-status--interview { background: #f3e8ff; color: #7e22ce; }
+.records-status--hired,
+.records-status--placed { background: #e7f8ef; color: #15803d; }
+.records-status--rejected,
+.records-status--declined { background: #fee2e2; color: #b91c1c; }
+.records-status--read { background: #f1f5f9; color: #475569; }
 
 .records-empty {
   padding: 48px 20px;
@@ -2511,6 +2519,35 @@ table.records input[type="checkbox"] {
 .cms-list-hint svg {
   width: 0.9rem;
   height: 0.9rem;
+}
+
+.pipeline-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pipeline-chips button {
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #dbe4f2;
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pipeline-chips button.is-on {
+  border-color: #0052ff;
+  background: #0052ff;
+  color: #fff;
+}
+
+.pipeline-chips button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 @media (max-width: 900px) {

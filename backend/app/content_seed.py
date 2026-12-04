@@ -213,6 +213,17 @@ PAGES = [
                 F("title", "Title", "Build your global team with confidence."),
                 F("btn_primary", "Primary button", "Hire Remote Talent"),
             ]),
+            S("stats", "Trust statistics", "stats", [
+                F("section_label", "Bar label", "Trusted by businesses worldwide"),
+                F("item_0_value", "Stat 1 — number", "10,000+"),
+                F("item_0_label", "Stat 1 — label", "Businesses Served"),
+                F("item_1_value", "Stat 2 — number", "50+"),
+                F("item_1_label", "Stat 2 — label", "Countries"),
+                F("item_2_value", "Stat 3 — number", "98%"),
+                F("item_2_label", "Stat 3 — label", "Client Satisfaction"),
+                F("item_3_value", "Stat 4 — number", "4.9/5"),
+                F("item_3_label", "Stat 4 — label", "Average Rating"),
+            ]),
         ],
     },
     {
@@ -365,6 +376,9 @@ PAGES = [
             S("hero", "Hero", "hero", [
                 F("title", "Title", "Book a Call"),
                 F("subtitle", "Subtitle", "Speak with our team about remote hiring, roles, and next steps.", "textarea"),
+                F("quote_text", "Quote", "In one call we mapped the roles we needed and left with a clear hiring plan. The team felt prepared, not salesy.", "textarea"),
+                F("quote_name", "Quote author", "Megan R."),
+                F("quote_role", "Quote role", "Operations Director"),
             ]),
             S("form", "Consultation form", "form", [
                 F("form_title", "Form title", "Schedule Your Consultation"),
@@ -653,6 +667,16 @@ PAGES = [
             S("hero", "Hero", "hero", [
                 F("title", "Title", "Career Lab"),
                 F("subtitle", "Subtitle", "CV, interview prep, and profile improvement for real opportunities.", "textarea"),
+                F("free_title", "Free badge title", "100% Free Learning"),
+                F("free_text", "Free badge text", "All Career Lab content is 100% free of charge. No hidden fees. No subscriptions.", "textarea"),
+            ]),
+            S("proof", "Hero proof", "cards", [
+                F("item_0_title", "Proof 1 title", "100% Free"),
+                F("item_0_text", "Proof 1 text", "No fees ever"),
+                F("item_1_title", "Proof 2 title", "Job-Ready"),
+                F("item_1_text", "Proof 2 text", "CV to hire path"),
+                F("item_2_title", "Proof 3 title", "Remote Focus"),
+                F("item_2_text", "Proof 3 text", "Global roles"),
             ]),
             S("content", "Content", "cards", [
                 F("learn_title", "Learn title", "What You'll Learn in Career Lab"),
@@ -1036,6 +1060,14 @@ PAGES = [
                 F("copyright", "Copyright", "© 2026 THE SYSTEM. All rights reserved."),
                 F("privacy", "Privacy link", "Privacy Policy"),
                 F("terms", "Terms link", "Terms of Use"),
+            ]),
+            S("contact", "Contact Us", "cta", [
+                F("title", "Title", "Contact Us"),
+                F("address", "Address", "Buxoro Savdo Majmuasi, Mustaqillik ko'chasi 1/1, Buxoro", "textarea"),
+                F("email", "Email", "info@thesystem.uz"),
+                F("phone", "Phone", "+998 95 960 22 14"),
+                F("map_btn", "Map button", "Open in Maps"),
+                F("map_label", "Map aria label", "Open office location in Google Maps"),
             ]),
         ],
     },

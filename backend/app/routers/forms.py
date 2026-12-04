@@ -23,6 +23,20 @@ FORM_LABELS = {
     "newsletter": "Newsletter",
 }
 
+APPLY_STATUSES = ("new", "screening", "interview", "hired", "rejected", "read")
+HIRE_STATUSES = ("new", "shortlist", "interview", "placed", "declined", "read")
+DEFAULT_STATUSES = ("new", "read")
+
+PIPELINE_BY_TYPE = {
+    "apply": APPLY_STATUSES,
+    "hire": HIRE_STATUSES,
+}
+
+
+def allowed_statuses(form_type: str) -> tuple[str, ...]:
+    return PIPELINE_BY_TYPE.get(form_type, DEFAULT_STATUSES)
+
+
 MAX_INLINE_BYTES = 5 * 1024 * 1024
 
 
@@ -105,6 +119,7 @@ def list_forms(
     form_type: str | None = None,
     status: str | None = None,
     q: str | None = None,
+    job_id: str | None = None,
     _: dict = Depends(current_user),
 ):
     sql = """
@@ -120,9 +135,16 @@ def list_forms(
         sql += " AND status = ?"
         params.append(status)
     if q:
-        sql += " AND (full_name LIKE ? OR email LIKE ? OR company LIKE ?)"
+        sql += " AND (full_name LIKE ? OR email LIKE ? OR company LIKE ? OR payload LIKE ?)"
         like = f"%{q}%"
-        params.extend([like, like, like])
+        params.extend([like, like, like, like])
+    if job_id and str(job_id).strip():
+        jid = str(job_id).strip()
+        sql += """ AND (
+            CAST(json_extract(payload, '$.jobId') AS TEXT) = ?
+            OR CAST(json_extract(payload, '$.job_id') AS TEXT) = ?
+        )"""
+        params.extend([jid, jid])
     sql += """
         ORDER BY CASE WHEN status = 'new' THEN 0 ELSE 1 END,
                  datetime(created_at) DESC
@@ -140,6 +162,14 @@ def list_forms(
                FROM form_submissions
                GROUP BY form_type""",
         )
+        status_counts = {}
+        if form_type:
+            for row in rows(
+                conn,
+                "SELECT status, COUNT(*) AS c FROM form_submissions WHERE form_type = ? GROUP BY status",
+                (form_type,),
+            ):
+                status_counts[row["status"]] = row["c"]
 
     counts_map = {row["form_type"]: row for row in type_counts}
     groups = []
@@ -160,6 +190,8 @@ def list_forms(
         "groups": groups,
         "total": total,
         "new": new_count,
+        "status_counts": status_counts,
+        "pipeline": list(allowed_statuses(form_type)) if form_type else [],
         "types": [{"id": k, "label": v} for k, v in FORM_LABELS.items()],
     }
 
@@ -197,11 +229,15 @@ def download_form_file(form_id: int, stored: str, _: dict = Depends(current_user
 
 @router.patch("/{form_id}")
 def patch_form(form_id: int, body: StatusBody, _: dict = Depends(current_user)):
-    if body.status not in ("new", "read"):
-        raise HTTPException(status_code=400, detail="Invalid status")
     with get_db() as conn:
-        item = one(conn, "SELECT id FROM form_submissions WHERE id = ?", (form_id,))
+        item = one(conn, "SELECT id, form_type FROM form_submissions WHERE id = ?", (form_id,))
         if not item:
             raise HTTPException(status_code=404, detail="Submission not found")
+        allowed = allowed_statuses(item["form_type"])
+        if body.status not in allowed:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid status for {item['form_type']}. Allowed: {', '.join(allowed)}",
+            )
         conn.execute("UPDATE form_submissions SET status = ? WHERE id = ?", (body.status, form_id))
     return {"ok": True, "status": body.status}

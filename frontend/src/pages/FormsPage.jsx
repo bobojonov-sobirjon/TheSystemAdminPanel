@@ -11,12 +11,14 @@ import {
 import { api } from '../api/client'
 import {
   FORM_TYPES,
+  formPipeline,
   formSchema,
   formTypeById,
   formatRecordId,
   payloadGet,
   resolveField,
   splitDateTime,
+  statusLabel,
 } from '../constants/forms'
 import { notifyFormsChanged } from '../lib/formsNotify'
 
@@ -56,6 +58,8 @@ export default function FormsPage() {
   const [status, setStatus] = useState('')
   const [q, setQ] = useState('')
   const [draftQ, setDraftQ] = useState('')
+  const [jobId, setJobId] = useState('')
+  const [jobs, setJobs] = useState([])
   const [selected, setSelected] = useState([])
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(25)
@@ -65,6 +69,8 @@ export default function FormsPage() {
   const [bulkOpen, setBulkOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const markedType = useRef('')
+  const pipeline = formPipeline(meta?.id)
+  const isJobForm = meta?.id === 'apply' || meta?.id === 'hire'
 
   const load = () => {
     if (!meta) return
@@ -72,6 +78,7 @@ export default function FormsPage() {
     params.set('form_type', meta.id)
     if (status) params.set('status', status)
     if (q) params.set('q', q)
+    if (jobId) params.set('job_id', jobId)
     api(`/api/forms?${params.toString()}`)
       .then((payload) => {
         setError('')
@@ -85,6 +92,7 @@ export default function FormsPage() {
     setQ('')
     setDraftQ('')
     setStatus('')
+    setJobId('')
     setSelected([])
     setPage(1)
     setFilterOpen(false)
@@ -96,10 +104,22 @@ export default function FormsPage() {
     if (!meta) return undefined
     const t = setTimeout(load, 200)
     return () => clearTimeout(t)
-  }, [type, status, q])
+  }, [type, status, q, jobId])
+
+  useEffect(() => {
+    if (!isJobForm) {
+      setJobs([])
+      return
+    }
+    api('/api/jobs')
+      .then((payload) => setJobs(payload.items || []))
+      .catch(() => setJobs([]))
+  }, [isJobForm, type])
 
   useEffect(() => {
     if (!meta || !data) return undefined
+    // Keep pipeline forms (apply/hire) as "new" until an admin moves them
+    if (meta.id === 'apply' || meta.id === 'hire') return undefined
     if (markedType.current === meta.id) return undefined
     const unread = (data.items || []).filter(
       (item) => item.form_type === meta.id && item.status === 'new',
@@ -217,7 +237,7 @@ export default function FormsPage() {
           <div className="relative">
             <button
               type="button"
-              className={`records-icon-btn ${filterOpen || status || q ? 'is-on' : ''}`}
+              className={`records-icon-btn ${filterOpen || status || q || jobId ? 'is-on' : ''}`}
               onClick={() => { setFilterOpen((v) => !v); setBulkOpen(false) }}
               aria-label="Filter"
             >
@@ -241,21 +261,43 @@ export default function FormsPage() {
                   />
                 </div>
                 <div className="records-filter__chips">
-                  {[
-                    { id: '', label: 'All' },
-                    { id: 'new', label: 'New' },
-                    { id: 'read', label: 'Read' },
-                  ].map((item) => (
+                  <button
+                    type="button"
+                    className={status === '' ? 'is-on' : ''}
+                    onClick={() => { setStatus(''); setPage(1) }}
+                  >
+                    All
+                  </button>
+                  {pipeline.map((item) => (
                     <button
-                      key={item.id || 'all'}
+                      key={item.id}
                       type="button"
                       className={status === item.id ? 'is-on' : ''}
                       onClick={() => { setStatus(item.id); setPage(1) }}
                     >
                       {item.label}
+                      {data?.status_counts?.[item.id] != null ? ` (${data.status_counts[item.id]})` : ''}
                     </button>
                   ))}
                 </div>
+                {isJobForm ? (
+                  <label className="grid gap-1 mt-3">
+                    <span className="text-xs font-semibold text-slate-500">Linked job</span>
+                    <select
+                      className="input"
+                      value={jobId}
+                      onChange={(e) => { setJobId(e.target.value); setPage(1) }}
+                      style={{ height: 40 }}
+                    >
+                      <option value="">All openings</option>
+                      {jobs.map((job) => (
+                        <option key={job.id} value={job.id}>
+                          {job.title} ({job.job_type})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
                 <button
                   type="button"
                   className="records-filter__apply"
@@ -330,8 +372,8 @@ export default function FormsPage() {
                         </div>
                       </td>
                       <td>
-                        <span className={`records-status records-status--${row.status === 'new' ? 'pending' : 'done'}`}>
-                          {row.status === 'new' ? 'Pending' : 'Read'}
+                        <span className={`records-status records-status--${row.status === 'new' ? 'pending' : row.status}`}>
+                          {statusLabel(meta.id, row.status)}
                         </span>
                       </td>
                     </tr>

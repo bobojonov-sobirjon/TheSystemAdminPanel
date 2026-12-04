@@ -56,7 +56,11 @@ export default function Inspector({
                       key={item.id}
                       type="button"
                       ref={selected ? selectedRef : null}
-                      onClick={() => onSelect({ ...item, key: fieldKey(section, item) })}
+                      onClick={() => {
+                        const key = fieldKey(section, item)
+                        console.info('[CMS panel] list select:', key, item.label)
+                        onSelect({ ...item, key, section_key: section.key })
+                      }}
                       className={`w-full text-left rounded-xl px-3 py-2.5 border transition-colors ${
                         selected
                           ? 'border-primary bg-primary-light/60 shadow-sm'

@@ -17,9 +17,11 @@ def _now() -> str:
 
 
 def _normalize(item: dict) -> dict:
-    item["is_active"] = bool(item.get("is_active"))
-    item["job_type_label"] = "Remote Job" if item.get("job_type") == "remote" else "Talent Role"
-    return item
+    out = dict(item)
+    if "is_active" in out:
+        out["is_active"] = bool(out.get("is_active"))
+    out["job_type_label"] = "Talent Role" if out.get("job_type") == "talent" else "Remote Job"
+    return out
 
 
 class JobBody(BaseModel):

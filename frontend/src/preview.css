@@ -79,6 +79,17 @@ body {
   animation: none !important;
 }
 
+.cms-preview .kb-stat,
+.cms-preview .kb-stat-value,
+.cms-preview .kb-stat-copy {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.cms-preview .kb-stat-icon {
+  pointer-events: none !important;
+}
+
 .cms-preview [aria-hidden="true"],
 .cms-preview [class*="atmosphere"],
 .cms-preview [class*="__blob"],
