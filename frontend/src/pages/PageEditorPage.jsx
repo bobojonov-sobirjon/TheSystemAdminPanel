@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, Monitor, RotateCcw, Smartphone, Tablet } from 'lucide-react'
 import { api } from '../api/client'
+import { EditorSkeleton, LoadError, Spinner } from '../components/loaders/Loaders.jsx'
 import SiteCanvas from '../components/editor/SiteCanvas.jsx'
 import Inspector from '../components/editor/Inspector.jsx'
 import { isOverCharLimit } from '../lib/fieldLimits.js'
@@ -9,6 +10,7 @@ import { isOverCharLimit } from '../lib/fieldLimits.js'
 export default function PageEditorPage() {
   const { id } = useParams()
   const [page, setPage] = useState(null)
+  const [loadError, setLoadError] = useState('')
   const [locale, setLocale] = useState('en')
   const [selected, setSelected] = useState(null)
   const [values, setValues] = useState({ en: '', ru: '' })
@@ -17,18 +19,26 @@ export default function PageEditorPage() {
   const [width, setWidth] = useState('desktop')
   const timer = useRef(null)
 
-  const load = useCallback(async (loc = locale) => {
-    const data = await api(`/api/pages/${id}?locale=${loc}&mode=draft`)
+  const load = useCallback(async (loc = locale, track = false) => {
+    const data = await api(`/api/pages/${id}?locale=${loc}&mode=draft`, { track })
     setPage(data)
     return data
   }, [id, locale])
 
+  const open = () => {
+    setLoadError('')
+    load('en')
+      .then((data) => {
+        const def = data.locales.find((l) => l.is_default)?.code || 'en'
+        setLocale(def)
+        if (def !== 'en') return load(def)
+        return undefined
+      })
+      .catch((err) => setLoadError(err.message || 'Could not open this page'))
+  }
+
   useEffect(() => {
-    load('en').then((data) => {
-      const def = data.locales.find((l) => l.is_default)?.code || 'en'
-      setLocale(def)
-      if (def !== 'en') load(def)
-    })
+    open()
   }, [id])
 
   useEffect(() => {
@@ -72,24 +82,28 @@ export default function PageEditorPage() {
 
   const publish = async () => {
     setPublishing(true)
-    await api(`/api/content/pages/${id}/publish`, { method: 'POST', body: { locale } })
-    await load(locale)
-    setPublishing(false)
+    try {
+      await api(`/api/content/pages/${id}/publish`, { method: 'POST', body: { locale }, track: true })
+      await load(locale, true)
+    } finally {
+      setPublishing(false)
+    }
   }
 
   const discard = async () => {
-    await api(`/api/content/pages/${id}/discard`, { method: 'POST', body: { locale } })
-    await load(locale)
+    await api(`/api/content/pages/${id}/discard`, { method: 'POST', body: { locale }, track: true })
+    await load(locale, true)
     if (selected) setSelected({ ...selected })
   }
 
   const changeLocale = async (code) => {
     setLocale(code)
-    await load(code)
+    await load(code, true)
   }
 
   if (!page) {
-    return <div className="p-8 text-sm text-slate-500">Opening page…</div>
+    if (loadError) return <div className="p-8"><LoadError message={loadError} onRetry={open} /></div>
+    return <EditorSkeleton />
   }
 
   const widthClass = width === 'mobile' ? 'max-w-[390px]' : width === 'tablet' ? 'max-w-[768px]' : 'max-w-[1440px]'
@@ -137,7 +151,7 @@ export default function PageEditorPage() {
             <RotateCcw className="w-4 h-4" /> Discard
           </button>
           <button type="button" className="btn-primary !h-10" onClick={publish} disabled={publishing}>
-            <Check className="w-4 h-4" />
+            {publishing ? <Spinner /> : <Check className="w-4 h-4" />}
             {publishing ? 'Publishing…' : `Publish ${locale.toUpperCase()}`}
           </button>
         </div>

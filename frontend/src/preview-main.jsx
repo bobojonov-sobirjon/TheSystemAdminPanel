@@ -85,6 +85,9 @@ function PreviewApp() {
       { type: 'CMS_HEIGHT', height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) },
       '*',
     )
+    if (gotState.current) {
+      window.parent.postMessage({ type: 'CMS_PAINTED', src: window.location.pathname + window.location.search }, '*')
+    }
     return stop
   }, [content, fields, selectedKey, slug])
 

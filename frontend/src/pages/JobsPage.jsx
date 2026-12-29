@@ -13,6 +13,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { api } from '../api/client'
+import { Sk, SkeletonRows } from '../components/loaders/Loaders.jsx'
 
 const TYPE_META = {
   remote: { label: 'Remote Job', icon: Globe2, tone: 'blue' },
@@ -41,7 +42,7 @@ export default function JobsPage() {
     if (jobType) params.set('job_type', jobType)
     if (active) params.set('active', active)
     if (q) params.set('q', q)
-    api(`/api/jobs?${params.toString()}`)
+    api(`/api/jobs?${params.toString()}`, { track: Boolean(data) })
       .then((payload) => {
         setError('')
         setData(payload)
@@ -62,6 +63,7 @@ export default function JobsPage() {
       await api(`/api/jobs/${item.id}`, {
         method: 'PATCH',
         body: { is_active: !item.is_active },
+        track: true,
       })
       load()
     } catch (err) {
@@ -75,7 +77,7 @@ export default function JobsPage() {
     if (!window.confirm(`Delete “${item.title}”?`)) return
     setBusyId(item.id)
     try {
-      await api(`/api/jobs/${item.id}`, { method: 'DELETE' })
+      await api(`/api/jobs/${item.id}`, { method: 'DELETE', track: true })
       load()
     } catch (err) {
       window.alert(err.message || 'Could not delete job')
@@ -84,23 +86,23 @@ export default function JobsPage() {
     }
   }
 
-  const chips = useMemo(
-    () => [
-      { id: '', label: `All (${counts.all ?? items.length})` },
-      { id: 'remote', label: `Remote (${counts.remote ?? 0})`, filter: 'type' },
-      { id: 'talent', label: `Talent (${counts.talent ?? 0})`, filter: 'type' },
-      { id: '1', label: `Active (${counts.active ?? 0})`, filter: 'active' },
-      { id: '0', label: `Inactive (${counts.inactive ?? 0})`, filter: 'active' },
-    ],
-    [counts, items.length],
-  )
+  const chips = useMemo(() => {
+    const count = (n) => (data ? ` (${n})` : '')
+    return [
+      { id: '', label: `All${count(counts.all ?? items.length)}` },
+      { id: 'remote', label: `Remote${count(counts.remote ?? 0)}`, filter: 'type' },
+      { id: 'talent', label: `Talent${count(counts.talent ?? 0)}`, filter: 'type' },
+      { id: '1', label: `Active${count(counts.active ?? 0)}`, filter: 'active' },
+      { id: '0', label: `Inactive${count(counts.inactive ?? 0)}`, filter: 'active' },
+    ]
+  }, [data])
 
   return (
     <div className="records-page cms-list-page">
       <div className="records-toolbar">
         <h1>
           Jobs
-          <span>{items.length} listings</span>
+          <span>{data ? `${items.length} listings` : error ? null : <Sk inline w={72} h={12} />}</span>
         </h1>
         <div className="records-toolbar__actions">
           <button type="button" className="btn-primary" onClick={() => navigate('/jobs/new')}>
@@ -176,7 +178,9 @@ export default function JobsPage() {
               </tr>
             </thead>
             <tbody>
-              {!items.length ? (
+              {!data ? (
+                error ? null : <SkeletonRows columns={5} avatar />
+              ) : !items.length ? (
                 <tr>
                   <td colSpan={5}>
                     <div className="cms-list-empty">

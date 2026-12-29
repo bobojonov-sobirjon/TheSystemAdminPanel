@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 import { api } from '../api/client'
+import { LoadError, ReportsSkeleton } from '../components/loaders/Loaders.jsx'
 
 const COLORS = ['#0052ff', '#0f1f3f', '#3b7ddd', '#94a3b8', '#22c55e', '#f59e0b']
 
@@ -22,12 +23,18 @@ function pct(n, d) {
 
 export default function ReportsPage() {
   const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+
+  const load = () => {
+    setError('')
+    api('/api/reports')
+      .then(setData)
+      .catch((err) => setError(err.message || 'Could not load reports'))
+  }
 
   useEffect(() => {
-    api('/api/reports').then(setData)
+    load()
   }, [])
-
-  if (!data) return <p className="text-slate-500 text-sm">Loading reports…</p>
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -37,6 +44,8 @@ export default function ReportsPage() {
         <p className="mt-2 text-sm text-slate-500">Translation coverage and inbound activity. Live site traffic will plug in later.</p>
       </div>
 
+      {!data ? (error ? <LoadError message={error} onRetry={load} /> : <ReportsSkeleton />) : (
+      <>
       <div className="grid lg:grid-cols-2 gap-4">
         <section className="stat-card">
           <h2 className="font-semibold text-navy mb-4">Submissions over time</h2>
@@ -99,6 +108,8 @@ export default function ReportsPage() {
           </div>
         </div>
       </section>
+      </>
+      )}
     </div>
   )
 }

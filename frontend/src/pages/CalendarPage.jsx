@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -14,6 +14,7 @@ import {
   User,
 } from 'lucide-react'
 import { api } from '../api/client'
+import { Sk, SkeletonRows } from '../components/loaders/Loaders.jsx'
 import { splitDateTime } from '../constants/forms'
 
 /* ─── colour palette per form_type ─── */
@@ -138,13 +139,19 @@ export default function CalendarPage() {
   const [view, setView]       = useState('month') // 'month' | 'list'
   const [filterOpen, setFilterOpen] = useState(false)
 
+  const loadedOnce = useRef(false)
+  const firstLoad = loading && !data
+
   const load = useCallback(() => {
     setLoading(true)
     const params = new URLSearchParams({ year, month })
     if (filterType)   params.set('form_type', filterType)
     if (filterStatus) params.set('status', filterStatus)
-    api(`/api/calendar?${params.toString()}`)
-      .then(setData)
+    api(`/api/calendar?${params.toString()}`, { track: loadedOnce.current })
+      .then((payload) => {
+        loadedOnce.current = true
+        setData(payload)
+      })
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [year, month, filterType, filterStatus])
@@ -215,7 +222,9 @@ export default function CalendarPage() {
         ].map((m) => (
           <div key={m.label} className="stat-card !p-4">
             <p className="text-[11px] text-slate-500">{m.label}</p>
-            <p className={`mt-1 text-2xl font-bold ${m.highlight ? 'text-primary' : 'text-navy'}`}>{m.value}</p>
+            <p className={`mt-1 text-2xl font-bold ${m.highlight ? 'text-primary' : 'text-navy'}`}>
+              {firstLoad ? <Sk inline w={44} h={20} /> : m.value}
+            </p>
           </div>
         ))}
       </div>
@@ -332,6 +341,7 @@ export default function CalendarPage() {
                       {cell.d}
                     </span>
                     <div className="cal-cell__events space-y-0.5 mt-0.5">
+                      {firstLoad && i % 3 === 0 ? <Sk h={16} r={4} /> : null}
                       {shown.map((e) => (
                         <EventPill
                           key={e.id}
@@ -352,7 +362,9 @@ export default function CalendarPage() {
           {/* LIST VIEW */}
           {view === 'list' && (
             <div className="space-y-2">
-              {loading && <p className="text-sm text-slate-400 py-6 text-center">Loading…</p>}
+              {firstLoad && [0, 1, 2, 3].map((n) => (
+                <div key={n} className="stat-card !p-4"><Sk w={110} h={10} /><Sk w={220} h={13} className="mt-3" /></div>
+              ))}
               {!loading && (data?.events || []).length === 0 && (
                 <div className="text-center py-14 text-slate-400">
                   <CalendarDays className="w-8 h-8 mx-auto mb-2 opacity-40" />
@@ -460,8 +472,9 @@ export default function CalendarPage() {
                       </tr>
                     )
                   })}
-                  {!data && (
-                    <tr><td colSpan={6} className="text-center text-slate-400 py-8 text-sm">Loading…</td></tr>
+                  {firstLoad && <SkeletonRows columns={6} rows={5} />}
+                  {!loading && !data && (
+                    <tr><td colSpan={6} className="text-center text-slate-400 py-8 text-sm">Could not load submissions</td></tr>
                   )}
                   {data && (data.recent_events || []).length === 0 && (
                     <tr><td colSpan={6} className="text-center text-slate-400 py-8 text-sm">No submissions yet</td></tr>

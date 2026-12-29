@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './context/AuthContext.jsx'
 import { ChatNotifyProvider } from './context/ChatNotifyContext.jsx'
 import AppShell from './components/layout/AppShell.jsx'
+import { BootScreen, TopProgress } from './components/loaders/Loaders.jsx'
 import DesktopOnlyNotice from './components/DesktopOnlyNotice.jsx'
 import { useIsDesktop } from './hooks/useMediaQuery.js'
 import LoginPage from './pages/LoginPage.jsx'
@@ -20,14 +21,7 @@ import SuccessStoriesAdminPage from './pages/SuccessStoriesAdminPage.jsx'
 import SuccessStoryEditPage from './pages/SuccessStoryEditPage.jsx'
 
 function Guard({ children }) {
-  const { user, loading } = useAuth()
-  if (loading) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-[#f4f7fb] text-slate-500 text-sm">
-        Loading workspace…
-      </div>
-    )
-  }
+  const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
   return children
 }
@@ -39,9 +33,13 @@ function PagesDesktopGate({ children }) {
 }
 
 export default function App() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
+
+  if (loading) return <BootScreen />
 
   return (
+    <>
+    <TopProgress />
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
       <Route
@@ -87,5 +85,6 @@ export default function App() {
         }
       />
     </Routes>
+    </>
   )
 }

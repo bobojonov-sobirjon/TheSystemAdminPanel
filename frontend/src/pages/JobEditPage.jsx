@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
+import { FormSkeleton, Spinner } from '../components/loaders/Loaders.jsx'
 
 const EMPTY = {
   title: '',
@@ -91,7 +92,7 @@ export default function JobEditPage() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <FormSkeleton />
       ) : (
         <form className="records-card" style={{ padding: '1.25rem' }} onSubmit={save}>
           {error ? <p className="text-sm text-red-600 mb-3">{error}</p> : null}
@@ -184,6 +185,7 @@ export default function JobEditPage() {
 
           <div className="flex flex-wrap gap-2 mt-5">
             <button type="submit" className="btn-primary" disabled={saving}>
+              {saving ? <Spinner /> : null}
               {saving ? 'Saving…' : isNew ? 'Create job' : 'Save changes'}
             </button>
             <Link to="/jobs" className="btn-ghost">Cancel</Link>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Search } from 'lucide-react'
 import { api } from '../api/client'
+import { CardsSkeleton, LoadError } from '../components/loaders/Loaders.jsx'
 
 function pct(filled, total) {
   if (!total) return 0
@@ -10,10 +11,18 @@ function pct(filled, total) {
 
 export default function PagesListPage({ shared = false }) {
   const [data, setData] = useState(null)
+  const [error, setError] = useState('')
   const [q, setQ] = useState('')
 
+  const load = () => {
+    setError('')
+    api('/api/pages')
+      .then(setData)
+      .catch((err) => setError(err.message || 'Could not load pages'))
+  }
+
   useEffect(() => {
-    api('/api/pages').then(setData)
+    load()
   }, [])
 
   const pages = useMemo(() => {
@@ -36,8 +45,6 @@ export default function PagesListPage({ shared = false }) {
     return [...map.entries()]
   }, [pages])
 
-  if (!data) return <p className="text-slate-500 text-sm">Loading pages…</p>
-
   return (
     <div className="max-w-6xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -58,6 +65,7 @@ export default function PagesListPage({ shared = false }) {
       </div>
 
       <div className="mt-8 space-y-8">
+        {!data && (error ? <LoadError message={error} onRetry={load} /> : <CardsSkeleton />)}
         {groups.map(([key, list]) => (
           <section key={key}>
             <h2 className="text-sm font-semibold text-slate-500 mb-3 capitalize">

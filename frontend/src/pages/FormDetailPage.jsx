@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Copy, Download, Mail, Paperclip } from 'lucide-react'
 import { api, getToken } from '../api/client'
+import { DetailSkeleton, Spinner } from '../components/loaders/Loaders.jsx'
 import {
   extraFields,
   fileMeta,
@@ -108,8 +109,8 @@ function Field({ label, value, raw, file = false, wide = false, fieldKey, row })
             </div>
             {canDownload ? (
               <button type="button" className="detail-btn" disabled={busy} onClick={onDownload}>
-                <Download className="w-4 h-4" />
-                {busy ? '…' : 'Download'}
+                {busy ? <Spinner /> : <Download className="w-4 h-4" />}
+                Download
               </button>
             ) : (
               <span className="detail-file__badge">Unavailable</span>
@@ -215,7 +216,7 @@ export default function FormDetailPage() {
       </div>
     )
   }
-  if (!item) return <p className="text-slate-500 text-sm">Loading submission…</p>
+  if (!item) return <DetailSkeleton />
   if (item.form_type && item.form_type !== type) {
     return <Navigate to={`/forms/${item.form_type}/${item.id}`} replace />
   }
@@ -231,7 +232,7 @@ export default function FormDetailPage() {
   const setStatus = async (next) => {
     setBusy(true)
     try {
-      await api(`/api/forms/${item.id}`, { method: 'PATCH', body: { status: next } })
+      await api(`/api/forms/${item.id}`, { method: 'PATCH', body: { status: next }, track: true })
       setItem({ ...item, status: next })
       notifyFormsChanged()
     } finally {

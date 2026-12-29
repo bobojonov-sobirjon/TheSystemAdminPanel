@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { flattenPageFields } from '@site/lib/cmsEdit.js'
 import { api } from '../../api/client.js'
 import PageCanvas from './PageCanvas.jsx'
+import { CanvasSkeleton } from '../loaders/Loaders.jsx'
 
 const FALLBACK_SLUGS = new Set(['forms-ui', 'chat-widget'])
 
@@ -39,6 +40,8 @@ export default function SiteCanvas({ page, selectedId, onSelect, locale = 'en', 
   const fieldsRef = useRef([])
   const onSelectRef = useRef(onSelect)
   const [bundle, setBundle] = useState({})
+  const [bundleLocale, setBundleLocale] = useState('')
+  const [paintedSrc, setPaintedSrc] = useState('')
   const [frameHeight, setFrameHeight] = useState(900)
 
   const fields = useMemo(() => flattenPageFields(page), [page])
@@ -58,9 +61,17 @@ export default function SiteCanvas({ page, selectedId, onSelect, locale = 'en', 
     api(`/api/content/draft-bundle?locale=${locale}`)
       .then((data) => setBundle(data.content || {}))
       .catch(() => setBundle({}))
+      .finally(() => setBundleLocale(locale))
   }, [locale, page])
 
   const previewSrc = `/preview.html?slug=${encodeURIComponent(page.slug)}&path=${encodeURIComponent(page.path || '/')}&locale=${encodeURIComponent(locale)}`
+  const previewReady = bundleLocale === locale && paintedSrc === previewSrc
+
+  useEffect(() => {
+    // Never keep the preview covered if the frame fails to report back.
+    const timer = setTimeout(() => setPaintedSrc(previewSrc), 10000)
+    return () => clearTimeout(timer)
+  }, [previewSrc])
 
   useEffect(() => {
     const iframe = iframeRef.current
@@ -85,6 +96,7 @@ export default function SiteCanvas({ page, selectedId, onSelect, locale = 'en', 
       const data = event.data
       if (!data || typeof data !== 'object') return
       if (data.type === 'CMS_READY') send()
+      if (data.type === 'CMS_PAINTED') setPaintedSrc(data.src)
       if (data.type === 'CMS_SELECT' && data.key) {
         const field = findCanvasField(fieldsRef.current, data.key)
         if (field) {
@@ -131,13 +143,16 @@ export default function SiteCanvas({ page, selectedId, onSelect, locale = 'en', 
           Full site page · click a text to edit · buttons stay static
         </span>
       </div>
-      <iframe
-        ref={iframeRef}
-        title={`Preview ${page.title}`}
-        src={previewSrc}
-        className="block w-full bg-white border-0"
-        style={{ height: frameHeight, pointerEvents: 'auto' }}
-      />
+      <div className="relative">
+        <CanvasSkeleton active={!previewReady} />
+        <iframe
+          ref={iframeRef}
+          title={`Preview ${page.title}`}
+          src={previewSrc}
+          className="block w-full bg-white border-0"
+          style={{ height: frameHeight, pointerEvents: 'auto' }}
+        />
+      </div>
     </div>
   )
 }

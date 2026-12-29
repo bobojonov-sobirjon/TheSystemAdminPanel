@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { api } from '../api/client'
+import { Sk, SkeletonRows } from '../components/loaders/Loaders.jsx'
 
 export default function SuccessStoriesAdminPage() {
   const navigate = useNavigate()
@@ -29,7 +30,7 @@ export default function SuccessStoriesAdminPage() {
     if (category) params.set('category', category)
     if (active) params.set('active', active)
     if (q) params.set('q', q)
-    api(`/api/success-stories?${params.toString()}`)
+    api(`/api/success-stories?${params.toString()}`, { track: Boolean(data) })
       .then((payload) => {
         setError('')
         setData(payload)
@@ -50,7 +51,7 @@ export default function SuccessStoriesAdminPage() {
     try {
       const body = new FormData()
       body.set('is_active', item.is_active ? 'false' : 'true')
-      await api(`/api/success-stories/${item.id}`, { method: 'PATCH', body, formData: true })
+      await api(`/api/success-stories/${item.id}`, { method: 'PATCH', body, formData: true, track: true })
       load()
     } catch (err) {
       window.alert(err.message || 'Could not update status')
@@ -63,7 +64,7 @@ export default function SuccessStoriesAdminPage() {
     if (!window.confirm(`Delete “${item.title}”?`)) return
     setBusyId(item.id)
     try {
-      await api(`/api/success-stories/${item.id}`, { method: 'DELETE' })
+      await api(`/api/success-stories/${item.id}`, { method: 'DELETE', track: true })
       load()
     } catch (err) {
       window.alert(err.message || 'Could not delete story')
@@ -77,7 +78,7 @@ export default function SuccessStoriesAdminPage() {
       <div className="records-toolbar">
         <h1>
           Success Stories
-          <span>{items.length} stories</span>
+          <span>{data ? `${items.length} stories` : error ? null : <Sk inline w={72} h={12} />}</span>
         </h1>
         <div className="records-toolbar__actions">
           <button type="button" className="btn-primary" onClick={() => navigate('/success-stories/new')}>
@@ -109,28 +110,28 @@ export default function SuccessStoriesAdminPage() {
             className={!category && !active && !featuredOnly ? 'is-on' : undefined}
             onClick={() => { setCategory(''); setActive(''); setFeaturedOnly(false) }}
           >
-            All ({counts.all ?? 0})
+            All{data ? ` (${counts.all ?? 0})` : ''}
           </button>
           <button
             type="button"
             className={active === '1' ? 'is-on' : undefined}
             onClick={() => { setActive('1'); setCategory(''); setFeaturedOnly(false) }}
           >
-            Active ({counts.active ?? 0})
+            Active{data ? ` (${counts.active ?? 0})` : ''}
           </button>
           <button
             type="button"
             className={active === '0' ? 'is-on' : undefined}
             onClick={() => { setActive('0'); setCategory(''); setFeaturedOnly(false) }}
           >
-            Inactive ({counts.inactive ?? 0})
+            Inactive{data ? ` (${counts.inactive ?? 0})` : ''}
           </button>
           <button
             type="button"
             className={featuredOnly ? 'is-on' : undefined}
             onClick={() => { setFeaturedOnly(true); setActive(''); setCategory('') }}
           >
-            Featured ({counts.featured ?? 0})
+            Featured{data ? ` (${counts.featured ?? 0})` : ''}
           </button>
           {categories.map((item) => (
             <button
@@ -160,7 +161,9 @@ export default function SuccessStoriesAdminPage() {
               </tr>
             </thead>
             <tbody>
-              {!items.length ? (
+              {!data ? (
+                error ? null : <SkeletonRows columns={5} avatar />
+              ) : !items.length ? (
                 <tr>
                   <td colSpan={5}>
                     <div className="cms-list-empty">

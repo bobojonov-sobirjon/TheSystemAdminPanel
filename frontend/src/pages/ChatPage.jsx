@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Building2, Send, Smile } from 'lucide-react'
 import { api } from '../api/client'
+import { ChatSkeleton, Spinner } from '../components/loaders/Loaders.jsx'
 import { useChatNotify } from '../context/ChatNotifyContext.jsx'
 import { calcRoomUnread, roomStamp } from '../lib/chatNotify'
 
@@ -23,11 +24,12 @@ export default function ChatPage() {
   const [active, setActive] = useState(null)
   const [status, setStatus] = useState('')
   const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
   const threadRef = useRef(null)
   const activeId = useRef(null)
 
-  const loadList = async () => {
-    const list = await api(`/api/chat/conversations${status ? `?status=${status}` : ''}`)
+  const loadList = async (track = false) => {
+    const list = await api(`/api/chat/conversations${status ? `?status=${status}` : ''}`, { track })
     setData(list)
     let keepId = activeId.current
     if (!keepId || !list.items.some((item) => item.id === keepId)) {
@@ -53,8 +55,8 @@ export default function ChatPage() {
   }
 
   useEffect(() => {
-    loadList()
-    const timer = setInterval(loadList, 4000)
+    loadList(Boolean(data))
+    const timer = setInterval(() => loadList(), 4000)
     return () => {
       clearInterval(timer)
       setViewingId(null)
@@ -70,7 +72,7 @@ export default function ChatPage() {
     if (row) markRead(id, roomStamp(row))
     activeId.current = id
     setViewingId(id)
-    const conv = await api(`/api/chat/conversations/${id}`)
+    const conv = await api(`/api/chat/conversations/${id}`, { track: true })
     setActive(conv)
     const lastId = conv.messages?.[conv.messages.length - 1]?.id
     markRead(id, lastId || roomStamp(row) || conv.messages?.[conv.messages.length - 1]?.body)
@@ -78,18 +80,21 @@ export default function ChatPage() {
 
   const send = async (e) => {
     e.preventDefault()
-    if (!text.trim() || !active) return
-    await api(`/api/chat/conversations/${active.id}/messages`, { method: 'POST', body: { body: text.trim() } })
-    setText('')
-    await loadList()
+    if (!text.trim() || !active || sending) return
+    setSending(true)
+    try {
+      await api(`/api/chat/conversations/${active.id}/messages`, { method: 'POST', body: { body: text.trim() } })
+      setText('')
+      await loadList()
+    } finally {
+      setSending(false)
+    }
   }
 
   const setConvStatus = async (next) => {
-    await api(`/api/chat/conversations/${active.id}`, { method: 'PATCH', body: { status: next } })
+    await api(`/api/chat/conversations/${active.id}`, { method: 'PATCH', body: { status: next }, track: true })
     await loadList()
   }
-
-  if (!data) return <p className="text-slate-500 text-sm">Loading chat…</p>
 
   const online = isOnline(active?.last_seen)
   const listUnread = waiting
@@ -104,6 +109,7 @@ export default function ChatPage() {
         </p>
       </div>
 
+      {!data ? <ChatSkeleton /> : (
       <div className="flex-1 min-h-0 grid lg:grid-cols-[300px_1fr] gap-4">
         <aside className={`stat-card !p-0 overflow-hidden flex flex-col min-h-[280px] lg:min-h-[520px] ${active ? 'hidden lg:flex' : ''}`}>
           <div className="p-3 border-b border-[#eef2f8] flex gap-1">
@@ -211,8 +217,8 @@ export default function ChatPage() {
                   />
                   <Smile className="desk-chat__smile" strokeWidth={1.7} />
                 </div>
-                <button type="submit" aria-label="Send" disabled={!text.trim()}>
-                  <Send strokeWidth={2} />
+                <button type="submit" aria-label="Send" disabled={!text.trim() || sending}>
+                  {sending ? <Spinner /> : <Send strokeWidth={2} />}
                 </button>
               </form>
             </>
@@ -225,6 +231,7 @@ export default function ChatPage() {
           )}
         </section>
       </div>
+      )}
     </div>
   )
 }

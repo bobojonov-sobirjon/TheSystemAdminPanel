@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
+import { Spinner } from '../components/loaders/Loaders.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function LoginPage() {
@@ -98,7 +99,7 @@ export default function LoginPage() {
 
           <button type="submit" className="btn-primary w-full mt-6" disabled={loading}>
             {loading ? 'Signing in…' : 'Continue'}
-            <ArrowRight className="w-4 h-4" />
+            {loading ? <Spinner /> : <ArrowRight className="w-4 h-4" />}
           </button>
 
           <p className="mt-5 text-xs text-slate-400 leading-relaxed">

@@ -9,6 +9,7 @@ import {
   Search,
 } from 'lucide-react'
 import { api } from '../api/client'
+import { Sk, SkeletonRows } from '../components/loaders/Loaders.jsx'
 import {
   FORM_TYPES,
   formPipeline,
@@ -72,14 +73,14 @@ export default function FormsPage() {
   const pipeline = formPipeline(meta?.id)
   const isJobForm = meta?.id === 'apply' || meta?.id === 'hire'
 
-  const load = () => {
+  const load = (track = false) => {
     if (!meta) return
     const params = new URLSearchParams()
     params.set('form_type', meta.id)
     if (status) params.set('status', status)
     if (q) params.set('q', q)
     if (jobId) params.set('job_id', jobId)
-    api(`/api/forms?${params.toString()}`)
+    api(`/api/forms?${params.toString()}`, { track })
       .then((payload) => {
         setError('')
         setData(payload)
@@ -102,7 +103,7 @@ export default function FormsPage() {
 
   useEffect(() => {
     if (!meta) return undefined
-    const t = setTimeout(load, 200)
+    const t = setTimeout(() => load(Boolean(data)), 200)
     return () => clearTimeout(t)
   }, [type, status, q, jobId])
 
@@ -209,8 +210,6 @@ export default function FormsPage() {
     return <p className="text-red-500 text-sm">{error}</p>
   }
 
-  if (!data) return <p className="text-slate-500 text-sm">Loading submissions…</p>
-
   const columns = schema.table || []
 
   return (
@@ -218,7 +217,7 @@ export default function FormsPage() {
       <div className="records-toolbar">
         <h1>
           {meta.label}
-          <span> ({rangeLabel})</span>
+          <span> {data ? `(${rangeLabel})` : <Sk inline w={64} h={12} />}</span>
         </h1>
         <div className="records-toolbar__actions">
           <div className="relative">
@@ -312,7 +311,7 @@ export default function FormsPage() {
       </div>
 
       <section className="records-card">
-        {rows.length === 0 ? (
+        {data && rows.length === 0 ? (
           <p className="records-empty">No submissions yet.</p>
         ) : (
           <div className="records-scroll">
@@ -343,6 +342,7 @@ export default function FormsPage() {
                 </tr>
               </thead>
               <tbody>
+                {!data ? <SkeletonRows columns={columns.length + 3} rows={8} checkbox /> : null}
                 {rows.map((row) => {
                   const when = splitDateTime(row.created_at)
                   const isSelected = selected.includes(row.id)
@@ -398,7 +398,7 @@ export default function FormsPage() {
               ))}
             </select>
           </label>
-          <span className="records-range">{rangeLabel}</span>
+          <span className="records-range">{data ? rangeLabel : <Sk inline w={64} h={12} />}</span>
           <div className="records-pager">
             <button type="button" disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
               <ChevronLeft className="w-4 h-4" />

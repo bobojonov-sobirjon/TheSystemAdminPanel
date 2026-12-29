@@ -37,6 +37,7 @@ import {
   YAxis,
 } from 'recharts'
 import { api } from '../api/client'
+import { DashboardSkeleton } from '../components/loaders/Loaders.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useChatNotify } from '../context/ChatNotifyContext.jsx'
 import { calcRoomUnread } from '../lib/chatNotify'
@@ -163,7 +164,9 @@ export default function DashboardPage() {
     const load = () => {
       api('/api/dashboard')
         .then((payload) => {
-          if (!cancelled) setData(payload)
+          if (cancelled) return
+          setError('')
+          setData(payload)
         })
         .catch((e) => {
           if (!cancelled) setError(e.message)
@@ -273,8 +276,8 @@ export default function DashboardPage() {
 
   const notifyCount = (Number(waiting) || 0) + (Number(data?.forms_new) || 0)
 
-  if (error) return <p className="text-red-600">{error}</p>
-  if (!data) return <p className="text-slate-500 text-sm">Loading dashboard…</p>
+  if (error && !data) return <p className="text-red-600">{error}</p>
+  if (!data) return <DashboardSkeleton />
 
   const metrics = data.metrics || []
   const recentActivity = data.recent_activity || []

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
+import { LoadError, SettingsSkeleton, Spinner } from '../components/loaders/Loaders.jsx'
 
 export default function SettingsPage() {
   const [data, setData] = useState(null)
@@ -8,37 +9,61 @@ export default function SettingsPage() {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState('')
+
+  const load = () => {
+    setError('')
+    api('/api/settings')
+      .then((res) => {
+        setData(res)
+        setSiteName(res.site_name || '')
+        setFullName(res.user?.full_name || '')
+      })
+      .catch((err) => setError(err.message || 'Could not load settings'))
+  }
 
   useEffect(() => {
-    api('/api/settings').then((res) => {
-      setData(res)
-      setSiteName(res.site_name || '')
-      setFullName(res.user?.full_name || '')
-    })
+    load()
   }, [])
 
-  const save = async (e) => {
-    e.preventDefault()
-    const res = await api('/api/settings', {
-      method: 'PATCH',
-      body: { site_name: siteName, full_name: fullName },
-    })
-    setData(res)
-    setMessage('Settings saved')
+  const run = async (name, action) => {
+    setBusy(name)
+    setMessage('')
+    setError('')
+    try {
+      await action()
+    } catch (err) {
+      setError(err.message || 'Could not save changes')
+    } finally {
+      setBusy('')
+    }
   }
 
-  const changePassword = async (e) => {
+  const save = (e) => {
     e.preventDefault()
-    await api('/api/auth/password', {
-      method: 'POST',
-      body: { current_password: current, new_password: next },
+    run('profile', async () => {
+      const res = await api('/api/settings', {
+        method: 'PATCH',
+        body: { site_name: siteName, full_name: fullName },
+      })
+      setData(res)
+      setMessage('Settings saved')
     })
-    setCurrent('')
-    setNext('')
-    setMessage('Password updated')
   }
 
-  if (!data) return <p className="text-slate-500 text-sm">Loading settings…</p>
+  const changePassword = (e) => {
+    e.preventDefault()
+    run('password', async () => {
+      await api('/api/auth/password', {
+        method: 'POST',
+        body: { current_password: current, new_password: next },
+      })
+      setCurrent('')
+      setNext('')
+      setMessage('Password updated')
+    })
+  }
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -48,7 +73,10 @@ export default function SettingsPage() {
       </div>
 
       {message && <p className="text-sm text-emerald-700 bg-emerald-50 px-4 py-2 rounded-xl">{message}</p>}
+      {data && error ? <p className="text-sm text-red-700 bg-red-50 px-4 py-2 rounded-xl">{error}</p> : null}
 
+      {!data ? (error ? <LoadError message={error} onRetry={load} /> : <SettingsSkeleton />) : (
+      <>
       <form onSubmit={save} className="stat-card space-y-4">
         <h2 className="font-semibold text-navy">Profile & brand</h2>
         <label className="block text-[13px] font-semibold">Site name
@@ -58,7 +86,10 @@ export default function SettingsPage() {
           <input className="input mt-1.5" value={fullName} onChange={(e) => setFullName(e.target.value)} />
         </label>
         <p className="text-sm text-slate-500">Default language: {data.default_locale?.toUpperCase()} · Fallback: {data.fallback_locale?.toUpperCase()}</p>
-        <button type="submit" className="btn-primary">Save changes</button>
+        <button type="submit" className="btn-primary" disabled={Boolean(busy)}>
+          {busy === 'profile' ? <Spinner /> : null}
+          Save changes
+        </button>
       </form>
 
       <form onSubmit={changePassword} className="stat-card space-y-4">
@@ -69,8 +100,13 @@ export default function SettingsPage() {
         <label className="block text-[13px] font-semibold">New password
           <input className="input mt-1.5" type="password" value={next} onChange={(e) => setNext(e.target.value)} minLength={8} required />
         </label>
-        <button type="submit" className="btn-primary">Update password</button>
+        <button type="submit" className="btn-primary" disabled={Boolean(busy)}>
+          {busy === 'password' ? <Spinner /> : null}
+          Update password
+        </button>
       </form>
+      </>
+      )}
     </div>
   )
 }

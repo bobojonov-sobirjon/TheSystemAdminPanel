@@ -11,9 +11,49 @@
       rel="stylesheet"
     />
     <title>THE SYSTEM — Admin</title>
+    <!-- Splash shown before the bundle loads; BootScreen in Loaders.jsx reuses these styles. -->
+    <style>
+      .boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 22px;
+        background: #f4f7fb;
+      }
+      .boot__mark { width: 52px; height: 48px; }
+      .boot__track {
+        width: 132px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: #dbe5f3;
+      }
+      .boot__track span {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: #0052ff;
+        animation: boot-slide 1.25s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+      @keyframes boot-slide {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(250%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot__track span { animation-duration: 2.6s; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Loading workspace">
+        <img class="boot__mark" src="/favicon.svg" alt="" />
+        <div class="boot__track"><span></span></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

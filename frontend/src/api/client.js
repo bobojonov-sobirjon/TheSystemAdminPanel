@@ -1,3 +1,5 @@
+import { beginProgress } from '../lib/progress.js'
+
 const TOKEN_KEY = 'the-system-admin-token'
 
 export function getToken() {
@@ -9,7 +11,18 @@ export function setToken(token) {
   else localStorage.removeItem(TOKEN_KEY)
 }
 
-export async function api(path, { method = 'GET', body, headers, formData = false } = {}) {
+// `track: true` shows the top progress bar. Use it for user actions, never for polling.
+export async function api(path, { track = false, ...options } = {}) {
+  if (!track) return request(path, options)
+  const done = beginProgress()
+  try {
+    return await request(path, options)
+  } finally {
+    done()
+  }
+}
+
+async function request(path, { method = 'GET', body, headers, formData = false } = {}) {
   const token = getToken()
   const isForm = formData || (typeof FormData !== 'undefined' && body instanceof FormData)
   const res = await fetch(path, {
