@@ -2,6 +2,7 @@ import asyncio
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from .chat_hub import hub
 from .config import CORS_ORIGINS
@@ -10,6 +11,8 @@ from .routers import auth, calendar, chat, content, dashboard, forms, jobs, loca
 from .seed import migrate_chat, migrate_content_seed, migrate_forms, migrate_jobs, migrate_locales, migrate_success_stories, seed_if_empty
 
 app = FastAPI(title="THE SYSTEM Admin API", version="1.0.0")
+
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
 
 app.add_middleware(
     CORSMiddleware,

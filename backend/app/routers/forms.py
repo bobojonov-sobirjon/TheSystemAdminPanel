@@ -1,4 +1,3 @@
-import base64
 import json
 from pathlib import Path
 
@@ -37,11 +36,18 @@ def allowed_statuses(form_type: str) -> tuple[str, ...]:
     return PIPELINE_BY_TYPE.get(form_type, DEFAULT_STATUSES)
 
 
-MAX_INLINE_BYTES = 5 * 1024 * 1024
-
-
 class StatusBody(BaseModel):
     status: str
+
+
+def strip_file_content(payload: dict) -> dict:
+    """Drop inline base64 file bodies; lists only need the file name and size."""
+    if not isinstance(payload, dict):
+        return {}
+    return {
+        key: {k: v for k, v in value.items() if k != "content_base64"} if isinstance(value, dict) else value
+        for key, value in payload.items()
+    }
 
 
 def _list_form_files(form_id: int) -> list[dict]:
@@ -85,13 +91,7 @@ def _normalize_payload_files(payload: dict, files: list[dict]) -> dict:
             "size": meta["size"],
             "stored": meta["stored"],
         }
-        if isinstance(current, dict) and current.get("content_base64"):
-            entry["content_base64"] = current["content_base64"]
-        elif meta["size"] <= MAX_INLINE_BYTES:
-            try:
-                entry["content_base64"] = base64.b64encode(meta["path"].read_bytes()).decode("ascii")
-            except OSError:
-                pass
+        # The file is on disk, so the client downloads it via /files/{stored}
         data[key] = entry
 
     # Drop non-serializable path refs from response files list later
@@ -111,7 +111,35 @@ def _parse(item: dict, with_files: bool = False) -> dict:
             {"key": f["key"], "name": f["name"], "stored": f["stored"], "size": f["size"]}
             for f in files
         ]
+    else:
+        item["payload"] = strip_file_content(item["payload"])
     return item
+
+
+@router.get("/counts")
+def form_counts(_: dict = Depends(current_user)):
+    """Lightweight unread counters for the sidebar, which polls this often."""
+    with get_db() as conn:
+        counts = {
+            row["form_type"]: row
+            for row in rows(
+                conn,
+                """SELECT form_type,
+                          SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS new_count,
+                          COUNT(*) AS total
+                   FROM form_submissions
+                   GROUP BY form_type""",
+            )
+        }
+    groups = []
+    for key, label in FORM_LABELS.items():
+        stats = counts.get(key) or {"new_count": 0, "total": 0}
+        groups.append({"id": key, "label": label, "new": stats["new_count"] or 0, "total": stats["total"] or 0})
+    return {
+        "new": sum(row["new_count"] or 0 for row in counts.values()),
+        "total": sum(row["total"] or 0 for row in counts.values()),
+        "groups": groups,
+    }
 
 
 @router.get("")
@@ -181,7 +209,6 @@ def list_forms(
                 "label": label,
                 "new": stats["new_count"] or 0,
                 "total": stats["total"] or 0,
-                "items": [item for item in items if item["form_type"] == key],
             }
         )
 

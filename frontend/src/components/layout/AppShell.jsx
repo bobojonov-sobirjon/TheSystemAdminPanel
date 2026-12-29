@@ -101,7 +101,7 @@ export default function AppShell({ children }) {
   useEffect(() => {
     let cancelled = false
     const load = () => {
-      api('/api/forms')
+      api('/api/forms/counts')
         .then((data) => {
           if (cancelled) return
           setFormsNew(Number(data.new) || 0)
@@ -129,7 +129,7 @@ export default function AppShell({ children }) {
     setOpenSubs((value) => {
       const next = !value
       if (next) {
-        api('/api/forms')
+        api('/api/forms/counts')
           .then((data) => {
             setFormsNew(Number(data.new) || 0)
             setFormGroups(data.groups || [])

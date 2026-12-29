@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
@@ -5,6 +6,7 @@ from fastapi import APIRouter, Depends
 from ..chat_status import close_stale_conversations
 from ..database import get_db, one, rows
 from ..security import current_user
+from .forms import strip_file_content
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -92,6 +94,11 @@ def dashboard(_: dict = Depends(current_user)):
             LIMIT 10
             """,
         )
+        for row in recent_forms:
+            try:
+                row["payload"] = strip_file_content(json.loads(row["payload"] or "{}"))
+            except (json.JSONDecodeError, TypeError):
+                row["payload"] = {}
         recent_activity = rows(
             conn,
             """
